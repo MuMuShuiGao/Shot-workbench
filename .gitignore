@@ -1,0 +1,8 @@
+/node_modules/
+/.workbench/
+/output/
+/exports/
+.env
+.env.*
+!.env.example
+*.log

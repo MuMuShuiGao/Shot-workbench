@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>镜头台 · 片段编辑</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>镜头台</a>
+    <span class="workspace">片段编辑</span>
+  </header>
+  <main>
+    <header class="heading">
+      <div><a class="back-link" id="back" href="/">返回项目</a><h1 id="clip-name">片段编辑</h1><p id="clip-description"></p></div>
+    </header>
+    <section id="clip-plan" class="panel clip-plan" aria-label="分镜设计" hidden>
+      <dl class="clip-beats">
+        <div><dt>开场</dt><dd id="clip-opening"></dd></div>
+        <div><dt>动作</dt><dd id="clip-purpose"></dd></div>
+        <div><dt>收尾</dt><dd id="clip-ending"></dd></div>
+      </dl>
+      <div class="actions">
+        <button id="first-version" class="primary" type="submit" form="revision" disabled>生成这一镜的首版</button>
+        <a id="edit-design" class="back-link" href="/">编辑分镜</a>
+      </div>
+      <p id="first-version-help" hidden>先到分镜设计写下这段要呈现的内容。</p>
+    </section>
+    <div class="compare" id="clip-player" hidden>
+      <section class="viewers" id="viewers" aria-label="片段预览">
+        <figure id="reference-viewer" hidden><figcaption id="reference-label"></figcaption><video id="original" preload="metadata" playsinline muted></video></figure>
+        <figure><figcaption>当前预览 <span id="version"></span></figcaption><video id="preview" preload="metadata" playsinline muted></video></figure>
+      </section>
+      <section class="transport" aria-label="播放控制">
+        <div class="controls">
+          <button id="previous" class="icon" type="button" aria-label="上一帧">‹</button>
+          <button id="play" class="play" type="button">播放</button>
+          <button id="next" class="icon" type="button" aria-label="下一帧">›</button>
+        </div>
+        <input type="range" id="timeline" min="0" max="0" value="0" aria-label="播放头">
+        <output id="position" for="timeline">00:00.000 / 帧 000</output>
+      </section>
+    </div>
+    <section id="version-tools" class="actions version-tools" hidden aria-label="片段版本">
+      <label for="version-picker">预览版本</label>
+      <select id="version-picker" aria-label="预览版本"></select>
+      <button id="adopt" type="button" class="primary">采用到整片</button>
+      <button id="toggle-compare" type="button" aria-pressed="false" hidden>对比版本</button>
+      <button id="neighbor" type="button">连前后段试看</button>
+    </section>
+    <figure id="neighbor-panel" hidden>
+      <figcaption>相邻片段试看</figcaption><video id="neighbor-video" controls playsinline></video>
+    </figure>
+    <section class="revision">
+      <form id="revision" hidden>
+        <h2>让 Codex 修改</h2>
+        <label for="note">修改意见 <span id="target">第 0 帧</span></label>
+        <textarea id="note" maxlength="2000" placeholder="写下想在这一帧附近调整的动作或画面。"></textarea>
+        <button class="primary" id="submit" type="submit" disabled>生成候选版</button>
+      </form>
+      <aside id="run-record" tabindex="-1" aria-labelledby="run-title">
+        <h2 id="run-title">运行记录</h2>
+        <p id="status" role="status">还没有提交修改。</p>
+        <pre id="logs" tabindex="0" aria-label="任务日志" hidden></pre>
+      </aside>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>镜头台 · 视频项目</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/projects.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true"></span>镜头台</a>
+    <nav class="work-nav" aria-label="工作区"><a href="/" id="projects-nav">视频项目</a><a href="/?view=assets" id="shots-nav">素材库</a></nav>
+  </header>
+  <main>
+    <section id="assets" hidden>
+      <header class="heading"><div><h1>素材库</h1></div></header>
+      <nav class="asset-tabs" aria-label="素材分类">
+        <a class="secondary" id="character-tab" href="/?view=assets">人物</a>
+        <a class="secondary" id="shot-tab" href="/?view=shots">参考分镜</a>
+      </nav>
+      <div id="characters" hidden>
+        <form class="panel asset-form" id="create-role">
+          <label for="role-name">角色名称</label>
+          <input id="role-name" name="name" maxlength="100" placeholder="例如，Claude 公仔" required>
+          <button class="primary" type="submit">新建角色</button>
+        </form>
+        <p id="role-status" role="status"></p>
+        <div id="role-list" class="asset-grid"></div>
+        <section id="role-detail" class="panel" hidden>
+          <h2 id="role-title"></h2>
+          <label for="role-photos">导入照片</label>
+          <input type="file" id="role-photos" accept="image/png,image/jpeg" multiple aria-describedby="role-photo-hint">
+          <p id="role-photo-hint"><small>每次最多 8 张，JPEG 或 PNG，每张最大 4 MB。</small></p>
+          <div id="role-gallery" class="asset-grid"></div>
+        </section>
+      </div>
+      <section id="references" hidden>
+      <header class="heading"><div><h2>参考分镜</h2></div>
+        <button class="primary" id="import-video" type="button">＋ 导入视频</button>
+        <input id="reference-file" type="file" accept="video/*,.mkv,.mov" hidden>
+      </header>
+      <div class="ref-toolbar"><div class="switcher" aria-label="素材视图">
+        <button id="split-tab" aria-pressed="true">待审核</button>
+        <button id="saved-tab" aria-pressed="false">已保存素材</button>
+      </div><select id="import-history" aria-label="选择已导入的视频" hidden></select></div>
+      <div class="ref-toolbar"><div id="ref-search-box" class="ref-search-box" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+          <input id="ref-search" type="search" aria-label="搜索参考素材" placeholder="搜索动作、类型或来源">
+        </div>
+        <span id="ref-progress"></span><button id="retry-ref" class="secondary" type="button" hidden>重试处理</button></div>
+      <div class="ref-feedback"><p id="ref-status" role="status"></p></div>
+      <div id="ref-empty" class="panel" hidden></div>
+      <div id="ref-workspace" hidden>
+        <figure class="ref-player"><video id="ref-video" controls playsinline preload="metadata"></video>
+          <figcaption><div><strong id="ref-title"></strong><p id="ref-time"></p></div>
+            <div class="actions"><a class="secondary" id="download-ref" download>下载 MP4</a><button class="primary" id="save-legacy-ref" type="button" hidden>保存素材</button><button class="secondary" id="remove-ref" type="button" hidden>删除素材</button></div>
+          </figcaption>
+          <div id="ref-readout"></div>
+          <fieldset id="ref-editor" hidden>
+            <legend>审核动作</legend>
+            <label for="ref-name">片段名称</label><input id="ref-name" maxlength="80" required>
+            <label for="ref-description">动作描述</label><textarea id="ref-description" rows="2" maxlength="400" required></textarea>
+            <div class="ref-fields">
+              <div><label for="ref-type">动作类型</label><select id="ref-type" required></select></div>
+              <div><label for="ref-camera">镜头运动</label><input id="ref-camera" maxlength="120"></div>
+            </div>
+            <details id="ref-recut">
+              <summary>调整切分</summary>
+              <div class="ref-fields">
+                <div><label for="ref-start">起始秒数</label><input id="ref-start" type="number" min="0" step="any"></div>
+                <div><label for="ref-end">结束秒数</label><input id="ref-end" type="number" min="0" step="any"></div>
+              </div>
+              <button id="trim-ref" class="secondary" type="button">更新起止时间</button>
+              <label for="ref-cut">切点（原视频秒数）</label><input id="ref-cut" type="number" min="0" step="any">
+              <div class="actions">
+                <button id="use-ref-playhead" class="secondary" type="button">使用播放位置</button>
+                <button id="cut-ref" class="secondary" type="button">从切点拆分</button>
+                <button id="merge-ref" class="secondary" type="button">与下一段合并</button>
+              </div>
+            </details>
+            <div class="actions">
+              <button class="primary" id="save-ref" type="button">通过并入库，下一段</button>
+              <button class="secondary" id="draft-ref" type="button">保存标注</button>
+              <button class="secondary" id="later-ref" type="button">稍后再看</button>
+              <button class="secondary" id="discard-ref" type="button">舍弃</button>
+            </div>
+          </fieldset>
+        </figure>
+        <section class="ref-sheet"><header><h2 id="ref-list-title"></h2><span id="ref-count"></span></header><div id="ref-shots"></div></section>
+      </div>
+      </section>
+    </section>
+    <section id="library" hidden>
+      <header class="heading">
+        <div><h1 id="library-title">视频项目</h1><p id="project-count" hidden></p></div>
+        <button class="primary" id="open-create" type="button" hidden>＋ 新建项目</button>
+        <button id="close-create" type="button" hidden>返回项目列表</button>
+      </header>
+      <div id="library-workspace">
+        <form id="create-project" class="panel create-panel" hidden>
+          <div class="create-body">
+            <label for="title">项目名称</label><input id="title" name="title" maxlength="100" placeholder="给你的短片取个名字" required>
+            <label for="idea">整片创意</label>
+            <textarea id="idea" name="idea" maxlength="2000" placeholder="例如，一团灰泥在冷光下转动成形，镜头最后定格在公仔的脸上。"></textarea>
+            <details id="project-reference">
+              <summary><img id="reference-summary-image" alt="" hidden><span id="reference-summary">添加主角参考图（可选）</span></summary>
+              <div class="reference-fields">
+                <div id="character-picker" hidden>
+                  <label for="project-role">从人物库选择</label>
+                  <select id="project-role"></select>
+                  <fieldset id="project-role-photos" class="asset-grid" hidden>
+                    <legend>选择主图和补充视角（最多 3 张）</legend>
+                  </fieldset>
+                  <p id="project-role-status" role="status"></p>
+                </div>
+                <div id="portrait-drop" class="portrait-drop">
+                  <input type="file" id="portrait-input" accept="image/jpeg,image/png"
+                    aria-label="选择主角参考图" aria-describedby="portrait-hint portrait-error">
+                  <img id="portrait-preview" alt="主角参考图预览" hidden>
+                  <span id="portrait-action" class="portrait-action" aria-hidden="true">选择参考图</span>
+                  <small id="portrait-hint">也可以拖入图片。JPEG 或 PNG，最大 4 MB。</small>
+                </div>
+                <p id="portrait-error" role="alert" hidden></p>
+                <button type="button" id="clear-portrait" hidden>移除参考图</button>
+              </div>
+            </details>
+            <div class="create-settings">
+              <div class="shot-count">
+                <label for="count">分镜数量</label>
+                <div class="shot-count-controls">
+                  <button type="button" id="fewer-shots" aria-label="减少一镜">−</button>
+                  <input id="count" name="count" type="number" min="1" max="20" value="3" required>
+                  <button type="button" id="more-shots" aria-label="增加一镜">+</button>
+                </div>
+              </div>
+              <fieldset class="aspect-picker">
+                <legend>成片画幅</legend>
+                <div class="aspect-options">
+                  <label><input type="radio" name="aspect" value="9:16" checked><span class="aspect-icon" style="--format: 9 / 16" aria-hidden="true"></span>9:16 竖屏</label>
+                  <label><input type="radio" name="aspect" value="3:4"><span class="aspect-icon" style="--format: 3 / 4" aria-hidden="true"></span>3:4 竖屏</label>
+                  <label><input type="radio" name="aspect" value="16:9"><span class="aspect-icon" style="--format: 16 / 9" aria-hidden="true"></span>16:9 横屏</label>
+                </div>
+              </fieldset>
+            </div>
+            <div class="actions create-actions">
+              <button type="submit" class="primary">自己写分镜</button>
+              <button type="submit" class="secondary" data-draft aria-describedby="draft-hint">用 Codex 起草分镜</button>
+            </div>
+            <p id="draft-hint">Codex 根据整片创意生成可编辑的分镜草稿。</p>
+          </div>
+        </form>
+        <section id="draft-progress" class="panel create-panel" aria-labelledby="draft-title" hidden>
+          <header class="create-heading">
+            <div><h2 id="draft-title" tabindex="-1">分镜起草进度</h2><p id="draft-project"></p></div>
+            <span id="draft-elapsed" class="draft-elapsed"></span>
+          </header>
+          <div class="create-body">
+            <ol class="draft-steps">
+              <li><span>1</span>提交创意</li>
+              <li><span>2</span>起草分镜</li>
+              <li><span>3</span>保存草稿</li>
+            </ol>
+            <p id="draft-status" role="status"></p>
+            <div class="actions">
+              <button id="stop-draft" type="button" aria-describedby="stop-draft-hint">停止起草</button>
+              <p id="stop-draft-hint">停止会丢弃本次草稿，并保留已填内容。</p>
+            </div>
+          </div>
+        </section>
+        <section class="library-list">
+          <nav id="project-list" aria-label="已有项目"></nav>
+          <p id="project-list-status" role="status"></p>
+        </section>
+      </div>
+    </section>
+    <section id="project" hidden>
+      <header class="heading">
+        <div><a href="/" class="back-link">所有项目</a><h1 id="project-title"></h1><p id="project-idea"></p></div>
+        <a class="primary" id="download-film" hidden>下载整片 MP4</a>
+      </header>
+      <form id="project-aspect" class="project-aspect" hidden>
+        <label for="aspect-choice" id="aspect-label">成片画幅</label>
+        <select id="aspect-choice" aria-describedby="aspect-label">
+          <option value="9:16">9:16 竖屏</option>
+          <option value="3:4">3:4 竖屏</option>
+          <option value="16:9">16:9 横屏</option>
+        </select>
+        <button type="submit" id="apply-aspect">更改画幅</button>
+      </form>
+      <div id="project-portraits" class="project-portraits"></div>
+      <details id="prompt-overview" class="panel">
+        <summary>全部分镜提示词</summary>
+        <ol id="prompt-list"></ol>
+      </details>
+      <div class="project-grid">
+        <section class="assembly">
+          <section class="storyboard" aria-labelledby="storyboard-title">
+            <header class="storyboard-header">
+              <h2 id="storyboard-title">分镜方案 <small id="clip-count"></small></h2>
+              <div class="storyboard-actions">
+                <button id="open-shot-chat" type="button" aria-controls="shot-chat" aria-expanded="false">讨论分镜</button>
+                <button id="add-clip" type="button" title="在选中的分镜之后插入">新增分镜</button>
+                <button id="restore-clip" type="button" hidden>撤销删除</button>
+              </div>
+            </header>
+            <div id="strip" class="strip" aria-label="片段顺序"></div>
+            <div class="preview-bar">
+              <span id="film-meta"></span>
+              <button id="open-preview" class="primary" type="button" aria-controls="preview-panel" aria-expanded="false" hidden></button>
+            </div>
+            <section id="preview-panel" aria-label="视频预览" hidden>
+              <div class="preview-bar">
+                <strong id="preview-title"></strong>
+                <button id="close-preview" type="button">收起预览</button>
+              </div>
+              <video id="film" controls playsinline preload="metadata" hidden></video>
+              <p id="film-message" role="status" hidden></p>
+              <div id="film-actions" class="actions film-actions" hidden>
+                <button id="edit-at-time" disabled>修改播放到的片段</button>
+                <button id="chat-at-time" type="button">聊这个播放位置</button>
+              </div>
+            </section>
+          </section>
+        </section>
+        <form id="design" class="panel">
+          <h2 id="design-title">片段设计</h2>
+          <label for="clip-title">名称</label><input id="clip-title" name="title" maxlength="100" required>
+          <label for="purpose">这段要呈现什么</label><textarea id="purpose" name="purpose" maxlength="500"></textarea>
+          <label for="opening">开头画面</label><input id="opening" name="opening" maxlength="500">
+          <label for="ending">结束画面</label><input id="ending" name="ending" maxlength="500">
+          <fieldset class="clip-media"><legend>本镜参考素材</legend>
+            <div><strong>动作参考视频</strong>
+              <input id="reference" name="reference" type="hidden">
+              <video id="design-reference" controls playsinline preload="metadata" hidden></video>
+              <p id="reference-caption" hidden></p>
+              <button type="button" id="pick-reference">从素材库选视频</button>
+              <button type="button" id="clear-reference" hidden>移除视频</button>
+            </div>
+            <div><strong>本镜参考照片</strong>
+              <img id="clip-photo-preview" alt="当前分镜的参考照片" hidden>
+              <p>可参考人物、道具或场景。仅用于这一镜。</p>
+              <input type="file" id="clip-photo-file" accept="image/jpeg,image/png" hidden>
+              <button type="button" id="pick-photo">添加照片</button>
+              <button type="button" id="clear-photo" hidden>移除照片</button>
+              <small id="photo-error" role="alert"></small>
+            </div>
+          </fieldset>
+          <label for="seconds">下次生成时长（秒）</label><input id="seconds" name="seconds" type="number" min="0.5" max="30" step="any" required>
+          <div class="actions">
+            <button id="open-clip" type="submit" class="primary">制作这一镜</button>
+            <span id="design-status" role="status"></span>
+            <button type="button" id="retry-design" hidden>重试保存</button>
+          </div>
+          <div class="actions design-tools">
+            <button type="button" id="earlier">前移</button>
+            <button type="button" id="later">后移</button>
+            <button type="button" id="remove-clip">删除当前分镜</button>
+          </div>
+        </form>
+        <section id="shot-chat" class="panel" aria-labelledby="shot-chat-title" hidden>
+          <header class="shot-chat-header">
+            <h2 id="shot-chat-title">讨论分镜</h2>
+            <button id="close-shot-chat" type="button">返回设计</button>
+          </header>
+          <div id="shot-chat-log" class="shot-chat-log" role="log" aria-label="分镜对话"></div>
+          <p id="shot-chat-status" role="status"></p>
+          <form id="shot-chat-form">
+            <fieldset class="chat-scope">
+              <legend>讨论范围</legend>
+              <div id="shot-chat-scope" class="chat-shot-picker"></div>
+              <p id="shot-chat-range" aria-live="polite"></p>
+            </fieldset>
+            <label for="shot-chat-message">你想讨论什么？</label>
+            <textarea id="shot-chat-message" maxlength="2000" rows="3" required></textarea>
+            <div class="chat-send">
+              <button id="send-shot-chat" class="primary" type="submit">发送</button>
+              <button id="discuss-cuts" type="submit" formnovalidate disabled aria-describedby="shot-chat-range">聊衔接</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </section>
+    <p id="project-status" role="status"></p>
+  </main>
+  <dialog id="delete-project-dialog" aria-labelledby="delete-project-title" aria-describedby="delete-project-description">
+    <form id="delete-project-form">
+      <h2 id="delete-project-title"></h2>
+      <p id="delete-project-description">项目里的分镜、生成版本和工作台内的合成视频都会一并删除，删除后无法恢复。</p>
+      <div class="actions">
+        <button id="cancel-delete-project" type="button" autofocus>取消</button>
+        <button id="confirm-delete-project" class="danger" type="submit">永久删除</button>
+      </div>
+    </form>
+  </dialog>
+<dialog id="delete-reference-dialog" aria-labelledby="delete-reference-title" aria-describedby="delete-reference-description">
+    <form id="delete-reference-form">
+      <h2 id="delete-reference-title"></h2>
+      <p id="delete-reference-description">素材会从素材库中永久删除。已经引用它的分镜仍可继续使用。</p>
+      <p id="delete-reference-error" role="alert"></p>
+      <div class="actions">
+        <button id="cancel-delete-reference" type="button" autofocus>取消</button>
+        <button id="confirm-delete-reference" class="danger" type="submit">永久删除</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="reference-picker" aria-labelledby="reference-picker-title">
+    <header><h2 id="reference-picker-title">选择动作参考视频</h2><button type="button" id="close-picker">关闭</button></header>
+    <p><a href="/?view=shots" target="_blank" rel="noopener">导入新视频（在新窗口打开素材库）</a></p>
+    <div id="reference-choices" aria-live="polite"></div>
+  </dialog>
+</body>
+</html>
